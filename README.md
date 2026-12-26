@@ -68,3 +68,76 @@ python validate.py out/覆盖名.map --json
 本仓库中的代码（`convert.py`、`ddmap.py`、`validate.py`）为本项目自行编写，以 [MIT 许可](LICENSE) 发布。
 
 本项目**不是 DDNet 官方项目**，与 DDNet 官方及其贡献者没有隶属关系，也未获其背书。文中提及的 DDNet 源文件路径与教程仅作为地图格式的依据与参考；DDNet 本身的版权归其作者与贡献者所有，适用 DDNet 自身的 zlib 风格许可，本项目不包含 DDNet 源代码。
+
+---
+
+# English
+
+Batch conversion tool for DDNet **homepage background themes** maps.
+Takes images / videos as input and outputs theme `.map` files ready to drop into `%APPDATA%\DDNet\themes\` (plus a same-name `.png` theme-list icon).
+
+```
+python convert.py <image|video|directory> -o out
+python validate.py out/xxx.map
+```
+
+## Two resolution classes
+
+| Resolution class | Canvas (4K) | Map coordinates |
+| --- | --- | --- |
+| 16:9 | 3840×2160 | (715,402) (-715,402) (715,-402) (-715,-402) |
+| 16:10 | 3840×2400 | (715,446) (-715,446) (715,-446) (-715,-446) |
+
+## Usage
+
+```plain
+python convert.py "<video path or URL>" -o out --fps 30 --seconds 1
+python convert.py cover.png -o out --aspect 16:9
+python convert.py "image directory/" -o out --recursive
+python validate.py out/<theme-name>.map --json
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--aspect` | 16:9 | Resolution class: 16:9 (1920×1080 class) / 16:10 (1920×1200 class) |
+| `--size` | auto | auto = the 4K canvas of the selected class; explicit sizes such as 1920x1080 are also accepted (corner points and multiples stay the same) |
+| `--fps` | 30 | Frame rate for dynamic output |
+| `--seconds` | 1.0 | Loop duration for dynamic output |
+| `--max-frames` | 30 | Maximum number of frames for dynamic output |
+| `--static-only` | off | For video, output only the first frame as a static map |
+| `--no-png` | off | Do not write the same-name theme icon png |
+| `--recursive` | off | Recurse into subdirectories |
+
+Dependencies: Python 3 + Pillow; ffmpeg. Core map writing is done by `ddmap.py`.
+Inputs: images png/jpg/webp/avif; videos mp4/mkv/gif/webm/mov/avi.
+
+## Using the output
+
+Theme UI background: copy `xxx.map` and the same-name `xxx.png` into `%APPDATA%\DDNet\themes\`, then choose `xxx` in the game under **Settings → General → Theme**. A theme name cannot be none / auto / rand.
+Entity-layer background: copy `xxx.map` into `%APPDATA%\DDNet\maps\auto\`, then choose `xxx` in the game under **Settings → DDNET → Background → Map**.
+The `_day` / `_night` suffixes can be used to pair day and night variants.
+
+## How it works
+
+Tutorial references:
+- BV1DateziE5S
+- BV14hAkeYEvG
+
+Source-level references (official DDNet source):
+- `src/engine/shared/datafile.cpp`: DATA v4 header (`m_Size = FileSize−16`, `m_Swaplen`…) and zlib-compressed data blocks;
+- `src/game/mapitems.h`: CMapItemGroup / LayerTilemap / LayerQuads / CQuad / CMapItemEnvelope / CEnvPoint (time in milliseconds, values in 22.10 fixed point);
+- `src/game/map/render_layer.cpp`: quad `EnvelopeEval(pQuad->m_ColorEnvOffset, pQuad->m_ColorEnv, Color, 4)`; drawn only when `Color.a > 0`;
+- `src/game/map/render_map.cpp`: `RenderEvalEnvelope` loops with `TimeNanos % MaxPointTime`; `CURVETYPE_STEP` gives step changes;
+- `src/game/editor/mapitems/map.cpp` `NewEnvelope(COLOR)`: 4-channel (color) envelope, default value f2fx(1.0).
+
+Notes:
+- 4K at 4 bytes per pixel → one frame is a 33 MB texture: the default 30 frames (= 1 second at 30 fps) use about 1 GB of VRAM; for longer durations lower `--fps/--seconds` or `--max-frames`.
+- Video frame extraction depends on ffmpeg; AVIF images depend on Pillow's AVIF support.
+
+## License
+
+This repository is the foundation of the DDNet map-format toolchain: it reads, writes and converts DDNet DATA v4 maps in pure Python.
+
+The code in this repository (`convert.py`, `ddmap.py`, `validate.py`) was written for this project and is released under the [MIT License](LICENSE).
+
+This project is **not an official DDNet project** and is not affiliated with or endorsed by DDNet or its contributors. The DDNet source paths and tutorials mentioned above are only references for the map format; DDNet itself remains copyright its authors and contributors and is governed by DDNet's own zlib-style license. This project does not include DDNet source code.
