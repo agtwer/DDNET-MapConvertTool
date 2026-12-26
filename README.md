@@ -1,6 +1,6 @@
 # DDNET-MapConvertTool
 
-DDNet / TClient **主页背景主题（themes）** map 的批处理转换工具。
+DDNet **主页背景主题（themes）** map 的批处理转换工具。
 输入 图片 / 视频，输出可直接放进 `%APPDATA%\DDNet\themes\` 的主题 `.map`（+ 同名 .png 主题列表图标）。
 
 ```
