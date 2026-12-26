@@ -60,3 +60,11 @@ python validate.py out/覆盖名.map --json
 注意：
 - 4K 4 字节/像素 → 1 帧 33 MB 纹理：默认 30 帧（=1 秒 30fps）约 1GB 显存；想更长请降 `--fps/--seconds` 或 `--max-frames`。
 - 视频抽帧依赖 ffmpeg；图片 AVIF 依赖 Pillow 的 AVIF 支持。
+
+## 许可
+
+本仓库是 DDNet 地图格式工具链的底座：用纯 Python 实现 DDNet DATA v4 地图的读写与转换。
+
+本仓库中的代码（`convert.py`、`ddmap.py`、`validate.py`）为本项目自行编写，以 [MIT 许可](LICENSE) 发布。
+
+本项目**不是 DDNet 官方项目**，与 DDNet 官方及其贡献者没有隶属关系，也未获其背书。文中提及的 DDNet 源文件路径与教程仅作为地图格式的依据与参考；DDNet 本身的版权归其作者与贡献者所有，适用 DDNet 自身的 zlib 风格许可，本项目不包含 DDNet 源代码。
